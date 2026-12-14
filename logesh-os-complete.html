@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>LOGESH OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#070914;--side:#0b1020;--surface:#11182b;--s2:#171f35;--border:#252d45;--text:#f8fafc;--muted:#94a3b8;--violet:#8b5cf6;--vd:#6d3bd7;--cyan:#22d3ee;--blue:#3b82f6;--emerald:#10b981;--amber:#f59e0b;--red:#ef4444;--sans:'Inter',system-ui,sans-serif;--mono:'Space Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex-shrink:0}
+.app{display:flex;min-height:100vh}
+.sidebar{width:256px;flex-shrink:0;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh;overflow:hidden}
+.sidebar.collapsed{width:72px}
+.sidebar.collapsed .hc{display:none}
+.brand{height:64px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.brand-mark{width:36px;height:36px;border-radius:12px;background:var(--s2);border:1px solid var(--border);display:grid;place-items:center;color:var(--violet);flex-shrink:0}
+.brand-t{font-size:16px;font-weight:600;letter-spacing:-.4px}
+.brand-s{font-size:11px;font-weight:600;letter-spacing:.55px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.nav{padding:12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;flex:1}
+.nav-label{font-size:11px;font-weight:600;letter-spacing:.55px;text-transform:uppercase;color:var(--muted);padding:0 10px 4px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.nav-link:hover{background:var(--s2);color:var(--text)}
+.nav-link.active{color:var(--text);background:linear-gradient(90deg,rgba(109,59,215,.8),#001a42);border:1px solid rgba(139,92,246,.4);padding:7px 9px}
+.sfoot{border-top:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.ucard{background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px;padding:9px;min-width:0}
+.avatar{width:32px;height:32px;border-radius:9999px;flex-shrink:0;background:linear-gradient(135deg,var(--vd),var(--cyan));display:grid;place-items:center;font-size:12px;font-weight:600}
+.uname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urole{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.collapse-btn{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(23,31,53,.5);border:1px solid var(--border);border-radius:8px;padding:7px;font-size:11px;font-weight:600;color:var(--muted)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:16px;background:rgba(7,9,20,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.crumb{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted)}
+.page-title{font-size:16px;font-weight:600}
+.top-actions{display:flex;align-items:center;gap:12px}
+.search{display:flex;align-items:center;gap:8px;width:240px;height:34px;padding:0 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:13px}
+.search span{flex:1;text-align:left}
+.kbd{font-family:var(--mono);font-size:11px;background:var(--s2);border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+.date-pill{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.dd{position:relative}
+.icon-btn{position:relative;width:36px;height:36px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:9999px;background:var(--vd);color:#fff;font-size:10px;font-weight:600;display:grid;place-items:center}
+.badge:empty{display:none}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;background:var(--vd);color:#fff;border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap}
+.btn-primary:hover{background:var(--violet)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;background:var(--s2);border:1px solid var(--border);border-radius:8px;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--violet)}
+.btn.danger{color:#fecaca;border-color:rgba(239,68,68,.35)}
+.btn-sm{padding:4px 9px;background:var(--s2);border:1px solid var(--border);border-radius:6px;font-size:12px;color:var(--muted);white-space:nowrap}
+.btn-sm:hover{color:var(--text);border-color:var(--violet)}
+.btn-sm.danger:hover{color:#fecaca;border-color:var(--red)}
+.avatar-sm{width:36px;height:36px;border-radius:9999px;background:linear-gradient(135deg,var(--vd),var(--cyan));display:grid;place-items:center;font-size:12px;font-weight:600}
+.panel{display:none;position:absolute;right:0;top:44px;width:320px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.5);z-index:40;overflow:hidden}
+.panel.open{display:block}
+.panel.menu{width:220px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600}
+.panel-item{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-size:13px}
+.panel-item:hover{background:var(--s2)}
+.panel-item .t{color:var(--muted);font-size:11px;margin-top:3px}
+.panel-item.unread{border-left:2px solid var(--violet)}
+.content{padding:24px;display:flex;flex-direction:column;gap:24px;max-width:1440px;width:100%}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;min-width:0}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.h3{font-size:20px;font-weight:600;letter-spacing:-.25px}
+.h4{font-size:16px;font-weight:600}
+.muted{font-size:13px;color:var(--muted)}
+.mono{font-family:var(--mono)}
+.cyan{color:var(--cyan)}
+.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.page-head h1{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.page-head p{margin-top:4px}
+.head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.hero h1{font-size:34px;font-weight:700;letter-spacing:-.75px;line-height:1.2}
+.hero p{font-size:14px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;background:#23005c;border:1px solid rgba(139,92,246,.4);border-radius:9999px;padding:3px 11px;font-size:11px;font-weight:600;color:#e9ddff;white-space:nowrap}
+.tag{display:inline-block;border-radius:9999px;padding:3px 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.p-high{background:#3b0a0a;border:1px solid rgba(239,68,68,.3);color:#fecaca}
+.p-med{background:#2e1c04;border:1px solid rgba(245,158,11,.3);color:#fde68a}
+.p-ok{background:#052e23;border:1px solid rgba(16,185,129,.3);color:#a7f3d0}
+.p-blue{background:#001a42;border:1px solid rgba(59,130,246,.4);color:#d8e2ff}
+.p-violet{background:#23005c;border:1px solid rgba(139,92,246,.4);color:#e9ddff}
+.p-mute{background:var(--s2);border:1px solid var(--border);color:var(--muted)}
+.clock{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px}
+.clock .time{font-family:var(--mono);font-weight:700;font-size:20px;color:var(--cyan);margin-top:4px}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.metric{display:flex;flex-direction:column;gap:12px;padding:17px}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mval{font-size:28px;font-weight:600;letter-spacing:-.5px;line-height:1.2}
+.ibtn{color:var(--muted);padding:4px;border-radius:6px;display:grid;place-items:center}
+.ibtn:hover{color:var(--text);background:var(--s2)}
+.row{display:grid;gap:24px;align-items:start}
+.r-8-4{grid-template-columns:8fr 4fr}
+.r-6-6{grid-template-columns:1fr 1fr}
+.r-4-4-4{grid-template-columns:repeat(3,1fr)}
+.r-2-1{grid-template-columns:2fr 1fr}
+.r-1-1{grid-template-columns:1fr 1fr}
+.stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:24px}
+.stage{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:15px;display:flex;flex-direction:column;gap:18px}
+.stage.current{border-color:rgba(139,92,246,.45)}
+.snum{width:28px;height:28px;border-radius:9999px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+.track{height:6px;background:var(--bg);border-radius:9999px;overflow:hidden}
+.track>span{display:block;height:100%;border-radius:9999px;background:var(--violet)}
+.bar-line{display:flex;align-items:center;gap:10px}
+.bar-line .track{flex:1}
+.bar-line b{font-family:var(--mono);font-size:11px;font-weight:700;min-width:38px;text-align:right}
+.ring{position:relative;width:48px;height:48px}
+.ring svg{transform:rotate(-90deg)}
+.ring-l{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-size:11px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px}
+.item .t{font-size:13px;font-weight:500}
+.item .m{font-size:12px;color:var(--muted);margin-top:2px}
+.check{display:flex;align-items:center;gap:11px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px;cursor:pointer;width:100%;text-align:left}
+.cbox{width:18px;height:18px;border-radius:6px;flex-shrink:0;border:1px solid var(--border);background:var(--bg);display:grid;place-items:center;color:#fff}
+.check.done .cbox{background:var(--violet);border-color:transparent}
+.check.done .ctext{color:var(--muted);text-decoration:line-through}
+.ctext{font-size:13px;line-height:1.45}
+.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:13px;margin-top:16px;gap:10px;flex-wrap:wrap}
+.chart{height:176px;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding-top:16px;margin-top:20px;cursor:pointer}
+.bcol{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+.bval{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.bar{width:36px;border-radius:8px 8px 0 0;background:linear-gradient(to top,var(--vd),var(--blue))}
+.bar.top{background:linear-gradient(to top,var(--vd),var(--cyan))}
+.bday{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted)}
+.total{font-family:var(--mono);font-size:13px;color:var(--cyan)}
+.skills{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.tablewrap{padding:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+td.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+tr.done td:first-child{text-decoration:line-through;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:28px!important}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 13px;border-radius:9999px;background:var(--s2);border:1px solid var(--border);font-size:12px;font-weight:500;color:var(--muted);text-transform:capitalize}
+.chip.on{background:#23005c;border-color:rgba(139,92,246,.5);color:#e9ddff}
+.stat{display:flex;flex-direction:column;gap:6px}
+.stat b{font-size:24px;font-weight:600;letter-spacing:-.4px}
+.stat span{font-size:12px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pom-time{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-1px;margin:14px 0 6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-h{font-size:11px;font-weight:600;letter-spacing:.4px;color:var(--muted);text-align:center;padding:6px 0;text-transform:uppercase}
+.day{min-height:84px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;text-align:left;overflow:hidden}
+.day span{font-size:12px;font-weight:600;color:var(--muted)}
+.day.today span{color:var(--cyan)}
+.day.sel{border-color:var(--violet);box-shadow:0 0 0 1px var(--violet) inset}
+.day.off{background:transparent;border-color:transparent}
+.chipev{font-size:10px;padding:2px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-due{background:#3b0a0a;color:#fecaca}
+.ev-exam{background:#2e1c04;color:#fde68a}
+.ev-ev{background:#23005c;color:#e9ddff}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.toggle{width:42px;height:24px;border-radius:9999px;background:var(--s2);border:1px solid var(--border);position:relative;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:9999px;background:var(--muted);transition:.2s}
+.toggle.on{background:var(--vd);border-color:transparent}
+.toggle.on::after{left:21px;background:#fff}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--border)}
+.setting:last-child{border-bottom:0}
+.overlay{position:fixed;inset:0;background:rgba(3,5,12,.7);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+.overlay.open{display:flex}
+.dialog{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.6)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+.dlg-head h3{font-size:16px;font-weight:600}
+.dlg-body{padding:20px}
+.form{display:flex;flex-direction:column;gap:14px}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.form input,.form select,.form textarea{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--text);outline:none;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus,.notes:focus{border-color:var(--violet)}
+.form textarea{resize:vertical;line-height:1.5}
+.form .chk{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.form .chk input{width:auto}
+.form .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
+.search-input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:14px;color:var(--text);outline:none}
+.sres{margin-top:12px;display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}
+.sres button{text-align:left;padding:9px 10px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.sres button:hover{background:var(--s2)}
+.sres small{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:200}
+.toast{background:var(--s2);border:1px solid var(--violet);border-radius:10px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .2s ease}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.avatar-lg{width:72px;height:72px;border-radius:9999px;background:linear-gradient(135deg,var(--vd),var(--cyan));display:grid;place-items:center;font-size:24px;font-weight:700;margin-bottom:14px}
+.prof-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;border-top:1px solid var(--border);padding-top:18px}
+.prof-stats b{display:block;font-size:20px}
+.prof-stats span{font-size:12px;color:var(--muted)}
+.warn{color:#fecaca}
+@media(max-width:1200px){.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.r-8-4,.r-6-6,.r-4-4-4,.r-2-1,.r-1-1{grid-template-columns:1fr}.stages{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.sidebar{display:none}.search,.date-pill{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.form .grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+  <div>
+    <div class="brand">
+      <div class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="m12 22v-10M21 7l-9 5-9-5"/></svg></div>
+      <div class="hc"><div class="brand-t">LOGESH OS</div><div class="brand-s">Personal Workspace</div></div>
+    </div>
+    <nav class="nav" id="nav">
+      <div><div class="nav-label hc">Workspace</div>
+        <a class="nav-link" data-route="overview" href="#/overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span class="hc">Overview</span></a>
+        <a class="nav-link" data-route="profile" href="#/profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="hc">My Profile</span></a>
+        <a class="nav-link" data-route="productivity" href="#/productivity"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg><span class="hc">Productivity</span></a>
+        <a class="nav-link" data-route="calendar" href="#/calendar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span class="hc">Calendar</span></a>
+        <a class="nav-link" data-route="notes" href="#/notes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span class="hc">Notes</span></a>
+      </div>
+      <div><div class="nav-label hc">Academic</div>
+        <a class="nav-link" data-route="education" href="#/education"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span class="hc">Education</span></a>
+        <a class="nav-link" data-route="attendance" href="#/attendance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m9 12 2 2 4-4"/></svg><span class="hc">Attendance</span></a>
+        <a class="nav-link" data-route="assignments" href="#/assignments"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="hc">Assignments</span></a>
+        <a class="nav-link" data-route="exams" href="#/exams"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M12 9h4M12 13h4"/></svg><span class="hc">Exams</span></a>
+      </div>
+      <div><div class="nav-label hc">Career</div>
+        <a class="nav-link" data-route="roadmap" href="#/roadmap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h5l3 3h8M4 18h5l3-3h8"/></svg><span class="hc">Career Roadmap</span></a>
+        <a class="nav-link" data-route="skills" href="#/skills"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg><span class="hc">Skills</span></a>
+        <a class="nav-link" data-route="projects" href="#/projects"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8l-9-5-9 5v8l9 5z"/></svg><span class="hc">Projects</span></a>
+        <a class="nav-link" data-route="learning" href="#/learning"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8"/></svg><span class="hc">Learning Hub</span></a>
+      </div>
+      <div><div class="nav-label hc">Personal</div>
+        <a class="nav-link" data-route="finance" href="#/finance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg><span class="hc">Finance</span></a>
+        <a class="nav-link" data-route="analytics" href="#/analytics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span class="hc">Analytics</span></a>
+      </div>
+      <div><div class="nav-label hc">Preferences</div>
+        <a class="nav-link" data-route="settings" href="#/settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="hc">Settings</span></a>
+      </div>
+    </nav>
+  </div>
+  <div class="sfoot">
+    <div class="ucard"><div class="avatar" id="sAvatar">LS</div><div class="hc" style="min-width:0"><div class="uname" id="sName"></div><div class="urole" id="sRole"></div></div></div>
+    <button class="collapse-btn" data-act="collapse"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg><span class="hc">Collapse Sidebar</span></button>
+  </div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div><div class="crumb">Workspace</div><div class="page-title" id="title">Overview</div></div>
+    <div class="top-actions">
+      <button class="search" data-act="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Search OS...</span><span class="kbd">⌘K</span></button>
+      <div class="date-pill" id="dateText"></div>
+      <div class="dd">
+        <button class="icon-btn" id="notifBtn" data-act="notif" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="badge" id="bellCount"></span></button>
+        <div class="panel" id="notifPanel"></div>
+      </div>
+      <div class="dd">
+        <button class="btn-primary" id="qaBtn" data-act="qamenu">+ Quick Action</button>
+        <div class="panel menu" id="qaMenu">
+          <button class="panel-item" data-act="qa" data-coll="tasks">New task</button>
+          <button class="panel-item" data-act="qa" data-coll="notes">New note</button>
+          <button class="panel-item" data-act="qa" data-coll="assignments">New assignment</button>
+          <button class="panel-item" data-act="qa" data-coll="exams">New exam</button>
+          <button class="panel-item" data-act="qa" data-coll="events">New calendar event</button>
+          <button class="panel-item" data-act="qa" data-coll="tx">Log transaction</button>
+        </div>
+      </div>
+      <a class="avatar-sm" href="#/settings" id="topAvatar" title="Settings">LS</a>
+    </div>
+  </header>
+  <div class="content" id="view"></div>
+</main>
+
+</div>
+
+<div class="overlay" id="modal"></div>
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============ DATA ============ */
+const KEY = 'logeshos.v2';
+const today = () => ymd(new Date());
+function seed(){
+  return {
+    profile:{name:'Logesh Sundaravel',role:'Computer Science Student',college:'SRM Ramapuram',email:'logesh@example.com',bio:'CS student building AI and full-stack projects.'},
+    cgpa:7.84,
+    weekHours:[2.5,3,1.5,3.5,2,4,1.5],
+    focusMin:160,
+    quickNote:"• Review transformer attention mechanism before tomorrow's ML lab.\n• Prepare SRM mini-project abstract on Multi-Agent Document QA.",
+    settings:{notifs:true,showDone:true},
+    taskFilter:'all',
+    goal:5000,
+    notifs:[{id:'n1',text:'ML Lab Record #4 is due Dec 16',read:false},{id:'n2',text:'DBMS quiz syllabus was updated',read:false},{id:'n3',text:'Savings goal is still at ₹0',read:false}],
+    activity:[{text:'Pushed rag-pdf-assistant v0.2 to GitHub',t:'2 hours ago'},{text:'Completed Linear Algebra Eigenvalues module',t:'Yesterday'},{text:'Updated Semester 5 internal marks',t:'Dec 11, 2026'}],
+    tasks:[
+      {id:'t1',title:'Complete Graph BFS/DFS LeetCode set',done:true,today:true,pri:'high'},
+      {id:'t2',title:'Revise Machine Learning Unit 3 notes',done:true,today:true,pri:'medium'},
+      {id:'t3',title:'Build RAG chunking prototype in Python',done:false,today:true,pri:'high'},
+      {id:'t4',title:'Buy stationery for lab',done:false,today:false,pri:'low'}],
+    notes:[{id:'o1',title:'Lab viva topics',body:'Transformers, attention, positional encoding.'}],
+    assignments:[
+      {id:'a1',title:'ML Lab Record #4',code:'18CSC305J',due:'2026-12-16',pri:'high',status:'doing'},
+      {id:'a2',title:'DBMS Normalization Quiz',code:'18CSC303J',due:'2026-12-19',pri:'medium',status:'todo'},
+      {id:'a3',title:'OS Scheduling Simulation',code:'18CSC302J',due:'2026-12-22',pri:'low',status:'todo'}],
+    exams:[{id:'e1',title:'Semester 5 Internals',code:'Multiple',date:'2026-12-28'}],
+    events:[{id:'v1',title:'SRM mini-project review',date:'2026-12-18'}],
+    subjects:[
+      {id:'s1',name:'Machine Learning',code:'18CSC305J',credits:4,grade:'A+'},
+      {id:'s2',name:'Database Systems',code:'18CSC303J',credits:3,grade:'A'},
+      {id:'s3',name:'Operating Systems',code:'18CSC302J',credits:4,grade:'B+'},
+      {id:'s4',name:'Data Structures',code:'18CSC301J',credits:4,grade:'O'}],
+    attendance:[
+      {id:'r1',name:'Machine Learning',att:38,total:42},
+      {id:'r2',name:'Database Systems',att:30,total:40},
+      {id:'r3',name:'Operating Systems',att:27,total:40}],
+    roadmap:[
+      {id:'g1',name:'Programming Fundamentals',topics:'Python, Java, Git',pct:85},
+      {id:'g2',name:'Computer Science',topics:'DSA, OS, DBMS',pct:60},
+      {id:'g3',name:'AI and Machine Learning',topics:'Math, Scikit, PyTorch',pct:35},
+      {id:'g4',name:'Generative AI',topics:'LLMs, RAG, Agents',pct:25},
+      {id:'g5',name:'Professional Development',topics:'Portfolio, System Design',pct:10}],
+    skills:[
+      {id:'k1',name:'Python',pct:82},{id:'k2',name:'Java',pct:70},{id:'k3',name:'DSA',pct:64},
+      {id:'k4',name:'React',pct:58},{id:'k5',name:'Machine Learning',pct:42},{id:'k6',name:'Generative AI',pct:25}],
+    projects:[
+      {id:'p1',name:'rag-pdf-assistant',stack:'Python, FastAPI, FAISS',status:'Active'},
+      {id:'p2',name:'Multi-Agent Document QA',stack:'LangGraph, Chroma',status:'Planned'},
+      {id:'p3',name:'Portfolio site',stack:'HTML, CSS',status:'Done'}],
+    learning:[
+      {id:'l1',title:'Andrew Ng ML Specialization',type:'Course',done:false},
+      {id:'l2',title:'Attention Is All You Need',type:'Article',done:true},
+      {id:'l3',title:'Designing Data-Intensive Applications',type:'Book',done:false}],
+    tx:[
+      {id:'x1',label:'Internship stipend',amt:8000,type:'income',date:'2026-12-01'},
+      {id:'x2',label:'Hostel mess',amt:2400,type:'expense',date:'2026-12-03'}]
+  };
+}
+let S = load();
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw) return Object.assign(seed(), JSON.parse(raw)); }catch(e){}
+  return seed();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ============ HELPERS ============ */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const money = n => '₹' + Math.round(Number(n)||0).toLocaleString('en-IN');
+const sum = arr => arr.reduce((a,b)=>a+(+b||0),0);
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fmtD = s => s ? new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}) : '—';
+function daysLeft(s){
+  const t=new Date(); t.setHours(0,0,0,0);
+  const d=Math.round((new Date(s+'T00:00')-t)/864e5);
+  return d<0 ? 'Past' : d===0 ? 'Today' : d+' days';
+}
+const fmtMin = m => `${Math.floor(m/60)}h ${m%60}m`;
+const now = () => new Date().toLocaleString('en-IN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+const find = (coll,id) => S[coll].find(x => x.id === id);
+const GP = {'O':10,'A+':9,'A':8,'B+':7,'B':6,'C':5,'F':0};
+
+function log(text){ S.activity.unshift({text, t:now()}); S.activity = S.activity.slice(0,20); }
+function notify(text){ if(!S.settings.notifs) return; S.notifs.unshift({id:uid(),text,read:false}); S.notifs = S.notifs.slice(0,20); }
+function commit(msg){ if(msg){ log(msg); toast(msg); } save(); render(); }
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  $('#toasts').appendChild(t); setTimeout(()=>t.remove(), 2400);
+}
+function pill(t){
+  const map={high:'p-high',medium:'p-med',low:'p-ok',todo:'p-mute',doing:'p-blue',done:'p-ok',Active:'p-blue',Planned:'p-mute',Done:'p-ok',income:'p-ok',expense:'p-high',saving:'p-violet',Course:'p-mute',Article:'p-mute',Video:'p-mute',Book:'p-mute'};
+  return `<span class="tag ${map[t]||'p-mute'}">${esc(t)}</span>`;
+}
+const bar = pct => `<div class="bar-line"><div class="track"><span style="width:${clamp(pct,0,100)}%"></span></div><b>${pct}%</b></div>`;
+const attPct = i => i.total ? Math.round(i.att/i.total*100) : 0;
+
+/* ============ MODAL ============ */
+function modal(title, body, mount){
+  const m=$('#modal');
+  m.innerHTML = `<div class="dialog" role="dialog" aria-label="${esc(title)}"><div class="dlg-head"><h3>${esc(title)}</h3><button class="ibtn" data-act="close" aria-label="Close">✕</button></div><div class="dlg-body">${body}</div></div>`;
+  m.classList.add('open');
+  if(mount) mount(m);
+}
+function closeModal(){ const m=$('#modal'); m.classList.remove('open'); m.innerHTML=''; }
+function fieldHTML(f, v){
+  if(f.t==='check') return `<label class="chk"><input type="checkbox" name="${f.k}" ${v?'checked':''}> ${esc(f.l)}</label>`;
+  if(f.t==='select') return `<label>${esc(f.l)}<select name="${f.k}">${f.o.map(o=>`<option ${o==v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(f.t==='area') return `<label>${esc(f.l)}<textarea name="${f.k}" rows="4">${esc(v)}</textarea></label>`;
+  return `<label>${esc(f.l)}<input name="${f.k}" type="${f.t||'text'}" value="${esc(v ?? '')}" ${f.t==='number'?'step="any"':''}></label>`;
+}
+function openForm(title, fields, vals, onSave){
+  const body = `<form id="mform" class="form">${fields.map(f=>fieldHTML(f, vals[f.k])).join('')}<div class="form-foot"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn-primary" type="submit">Save</button></div></form>`;
+  modal(title, body, m => {
+    m.querySelector('#mform').addEventListener('submit', e => {
+      e.preventDefault();
+      const fd=new FormData(e.target), out={};
+      for(const f of fields){
+        out[f.k] = f.t==='check' ? fd.has(f.k) : f.t==='number' ? (parseFloat(fd.get(f.k))||0) : String(fd.get(f.k)??'').trim();
+      }
+      const missing = fields.find(f => f.req && !out[f.k]);
+      if(missing){ toast('Please fill in: '+missing.l); return; }
+      closeModal();
+      onSave(out);
+    });
+  });
+}
+function openConfirm(msg, onYes){
+  modal('Are you sure?', `<p class="muted" style="margin-bottom:18px">${esc(msg)}</p><div class="form-foot"><button class="btn" data-act="close">Cancel</button><button class="btn btn-sm danger" style="height:34px" id="yes">Confirm</button></div>`, m => {
+    m.querySelector('#yes').addEventListener('click', () => { closeModal(); onYes(); });
+  });
+}
+
+/* ============ COLLECTION CONFIG ============ */
+const CFG = {
+  tasks:{label:'Task',defaults:{done:false,today:false,pri:'medium'},
+    fields:[{k:'title',l:'Task',req:1},{k:'pri',l:'Priority',t:'select',o:['high','medium','low']},{k:'today',l:"Add to Today's Focus",t:'check'}],
+    cols:[{l:'Task',f:i=>esc(i.title)},{l:'Priority',f:i=>pill(i.pri)},{l:'Today',f:i=>i.today?'Yes':'—'},{l:'Status',f:i=>pill(i.done?'done':'todo')}],
+    rb:[{l:'Toggle done',t:'toggle',k:'done'},{l:'Toggle today',t:'toggle',k:'today'}]},
+  notes:{label:'Note',defaults:{body:''},
+    fields:[{k:'title',l:'Title',req:1},{k:'body',l:'Content',t:'area'}],
+    cols:[{l:'Title',f:i=>esc(i.title)},{l:'Preview',f:i=>esc((i.body||'').slice(0,80))}],rb:[]},
+  assignments:{label:'Assignment',defaults:{code:'',due:today(),pri:'medium',status:'todo'},
+    fields:[{k:'title',l:'Title',req:1},{k:'code',l:'Course code'},{k:'due',l:'Due date',t:'date',req:1},{k:'pri',l:'Priority',t:'select',o:['high','medium','low']},{k:'status',l:'Status',t:'select',o:['todo','doing','done']}],
+    cols:[{l:'Title',f:i=>esc(i.title)},{l:'Code',f:i=>esc(i.code)},{l:'Due',f:i=>fmtD(i.due)},{l:'Priority',f:i=>pill(i.pri)},{l:'Status',f:i=>pill(i.status)}],
+    rb:[{l:'Next status',t:'cycle',k:'status',list:['todo','doing','done']}]},
+  exams:{label:'Exam',defaults:{code:'',date:today()},
+    fields:[{k:'title',l:'Exam',req:1},{k:'code',l:'Code'},{k:'date',l:'Date',t:'date',req:1}],
+    cols:[{l:'Exam',f:i=>esc(i.title)},{l:'Code',f:i=>esc(i.code)},{l:'Date',f:i=>fmtD(i.date)},{l:'Time left',f:i=>daysLeft(i.date)}],rb:[]},
+  events:{label:'Event',defaults:{date:today()},
+    fields:[{k:'title',l:'Event',req:1},{k:'date',l:'Date',t:'date',req:1}],cols:[],rb:[]},
+  subjects:{label:'Subject',defaults:{code:'',credits:3,grade:'A'},
+    fields:[{k:'name',l:'Subject',req:1},{k:'code',l:'Code'},{k:'credits',l:'Credits',t:'number'},{k:'grade',l:'Grade',t:'select',o:Object.keys(GP)}],
+    cols:[{l:'Subject',f:i=>esc(i.name)},{l:'Code',f:i=>esc(i.code)},{l:'Credits',f:i=>i.credits},{l:'Grade',f:i=>pill(i.grade)}],rb:[]},
+  attendance:{label:'Subject',defaults:{att:0,total:0},
+    fields:[{k:'name',l:'Subject',req:1},{k:'att',l:'Classes attended',t:'number'},{k:'total',l:'Classes held',t:'number'}],
+    cols:[{l:'Subject',f:i=>esc(i.name)},{l:'Attended',f:i=>`${i.att} / ${i.total}`},{l:'Attendance',f:i=>{const p=attPct(i);return `<span class="tag ${p<75?'p-high':'p-ok'}">${p}%${p<75?' · low':''}</span>`}}],
+    rb:[{l:'Present',t:'att',p:1},{l:'Absent',t:'att',p:0}]},
+  roadmap:{label:'Stage',defaults:{topics:'',pct:0},
+    fields:[{k:'name',l:'Stage',req:1},{k:'topics',l:'Topics'},{k:'pct',l:'Progress %',t:'number'}],
+    cols:[{l:'Stage',f:i=>esc(i.name)},{l:'Topics',f:i=>esc(i.topics)},{l:'Progress',f:i=>bar(i.pct)}],
+    rb:[{l:'−10',t:'step',k:'pct',by:-10},{l:'+10',t:'step',k:'pct',by:10}]},
+  skills:{label:'Skill',defaults:{pct:0},
+    fields:[{k:'name',l:'Skill',req:1},{k:'pct',l:'Proficiency %',t:'number'}],
+    cols:[{l:'Skill',f:i=>esc(i.name)},{l:'Proficiency',f:i=>bar(i.pct)}],
+    rb:[{l:'−10',t:'step',k:'pct',by:-10},{l:'+10',t:'step',k:'pct',by:10}]},
+  projects:{label:'Project',defaults:{stack:'',status:'Planned'},
+    fields:[{k:'name',l:'Project',req:1},{k:'stack',l:'Stack'},{k:'status',l:'Status',t:'select',o:['Planned','Active','Done']}],
+    cols:[{l:'Project',f:i=>esc(i.name)},{l:'Stack',f:i=>esc(i.stack)},{l:'Status',f:i=>pill(i.status)}],
+    rb:[{l:'Next status',t:'cycle',k:'status',list:['Planned','Active','Done']}]},
+  learning:{label:'Resource',defaults:{type:'Course',done:false},
+    fields:[{k:'title',l:'Title',req:1},{k:'type',l:'Type',t:'select',o:['Course','Article','Video','Book']},{k:'done',l:'Completed',t:'check'}],
+    cols:[{l:'Title',f:i=>esc(i.title)},{l:'Type',f:i=>pill(i.type)},{l:'Status',f:i=>pill(i.done?'done':'todo')}],
+    rb:[{l:'Toggle done',t:'toggle',k:'done'}]},
+  tx:{label:'Transaction',defaults:{type:'expense',date:today(),amt:0},
+    fields:[{k:'label',l:'Description',req:1},{k:'amt',l:'Amount (₹)',t:'number',req:1},{k:'type',l:'Type',t:'select',o:['income','expense','saving']},{k:'date',l:'Date',t:'date',req:1}],
+    cols:[{l:'Description',f:i=>esc(i.label)},{l:'Date',f:i=>fmtD(i.date)},{l:'Type',f:i=>pill(i.type)},{l:'Amount',f:i=>money(i.amt)}],rb:[]}
+};
+const ROUTE_OF = {tasks:'productivity',notes:'notes',assignments:'assignments',exams:'exams',subjects:'education',attendance:'attendance',roadmap:'roadmap',skills:'skills',projects:'projects',learning:'learning',tx:'finance'};
+
+function openAdd(key, over){
+  const c=CFG[key];
+  openForm(`Add ${c.label}`, c.fields, Object.assign({}, c.defaults, over||{}), out => {
+    S[key].unshift(Object.assign({id:uid()}, c.defaults, out));
+    commit(`Added ${c.label.toLowerCase()}: ${out.title||out.name||out.label||''}`.trim());
+  });
+}
+function openEdit(key, id){
+  const c=CFG[key], it=find(key,id); if(!it) return;
+  openForm(`Edit ${c.label}`, c.fields, it, out => { Object.assign(it, out); commit(`Updated ${c.label.toLowerCase()}`); });
+}
+function rowHTML(key, it){
+  const c=CFG[key];
+  const rb=c.rb.map((s,i)=>`<button class="btn-sm" data-act="rb" data-coll="${key}" data-id="${it.id}" data-i="${i}">${s.l}</button>`).join('');
+  return `<tr class="${(it.done)?'done':''}">${c.cols.map(x=>`<td>${x.f(it)}</td>`).join('')}<td class="r"><div class="acts">${rb}<button class="btn-sm" data-act="edit" data-coll="${key}" data-id="${it.id}">Edit</button><button class="btn-sm danger" data-act="del" data-coll="${key}" data-id="${it.id}">Delete</button></div></td></tr>`;
+}
+function pageColl(key, title, sub, top='', items=S[key]){
+  const c=CFG[key];
+  const body = items.length ? items.map(it=>rowHTML(key,it)).join('')
+    : `<tr><td colspan="${c.cols.length+1}" class="empty">Nothing here yet. Use “+ Add” to create one.</td></tr>`;
+  return `<div class="page-head"><div><h1>${title}</h1><p class="muted">${sub}</p></div><button class="btn-primary" data-act="add" data-coll="${key}">+ Add ${c.label.toLowerCase()}</button></div>
+    ${top}
+    <div class="card tablewrap"><table><thead><tr>${c.cols.map(x=>`<th>${x.l}</th>`).join('')}<th class="r">Actions</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+/* ============ SHARED WIDGETS ============ */
+function barsHTML(arr, click){
+  const max=Math.max(4,...arr), top=Math.max(...arr), days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  return `<div class="chart" ${click?'data-act="metric" data-k="study" title="Click to edit hours"':''}>${arr.map((h,i)=>`
+    <div class="bcol"><span class="bval">${h.toFixed(1)}h</span><div class="bar ${h===top&&h>0?'top':''}" style="height:${(h/max)*112}px"></div><span class="bday">${days[i]}</span></div>`).join('')}</div>`;
+}
+const ring = pct => { const C=125.66; return `<div class="ring"><svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="var(--s2)" stroke-width="4"/><circle cx="24" cy="24" r="20" fill="none" stroke="var(--cyan)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}"/></svg><div class="ring-l">${pct}%</div></div>`; };
+const PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+
+/* ============ PAGES ============ */
+function renderOverview(){
+  const hr=new Date().getHours(), greet=hr<12?'Good Morning':hr<17?'Good Afternoon':'Good Evening';
+  const genAI=S.roadmap.find(g=>g.name==='Generative AI')?.pct??0;
+  const study=sum(S.weekHours);
+  const savings=sum(S.tx.filter(t=>t.type==='saving').map(t=>t.amt));
+  const projActive=S.projects.filter(p=>p.status==='Active').length;
+  const skillsOpen=S.skills.filter(s=>s.pct<100).length;
+  const todays=S.tasks.filter(t=>t.today);
+  const pct=todays.length?Math.round(todays.filter(t=>t.done).length/todays.length*100):0;
+  const dl=S.assignments.filter(a=>a.status!=='done').sort((a,b)=>a.due.localeCompare(b.due)).slice(0,3);
+  const tagFor={high:'p-high',medium:'p-med',low:'p-ok'};
+  const card=(lab,val,cap,act,color='')=>`<article class="card metric"><div class="mhead"><div class="eyebrow">${lab}</div>${act}</div><div><div class="mval" style="${color}">${val}</div><div class="muted" style="margin-top:4px">${cap}</div></div></article>`;
+  return `
+  <section class="card hero">
+    <div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h1>${greet}, ${esc(S.profile.name.split(' ')[0])} 👋</h1><span class="pill">Editable Demo Data</span></div>
+      <p>Your future is built by what you do today.</p>
+    </div>
+    <div class="clock"><div><div class="eyebrow">${new Date().toLocaleDateString('en-IN',{weekday:'long'})} · ${esc(S.profile.college)}</div><div class="time" id="clock"></div></div><a href="#/analytics" class="ibtn" aria-label="Analytics"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></a></div>
+  </section>
+  <section class="metrics">
+    ${card('Overall CGPA',S.cgpa.toFixed(2),'Academic performance',`<button class="ibtn" data-act="metric" data-k="cgpa" aria-label="Edit CGPA">${PEN}</button>`)}
+    ${card('GenAI Roadmap',genAI+'%','Learning journey',`<a class="ibtn" href="#/roadmap" aria-label="Open roadmap">${PEN}</a>`,'color:var(--cyan)')}
+    ${card('Active Projects',String(projActive).padStart(2,'0'),'Current projects',`<a class="ibtn" href="#/projects" aria-label="Open projects">${PEN}</a>`)}
+    ${card('Skills Learning',String(skillsOpen).padStart(2,'0'),'Skills in progress',`<a class="ibtn" href="#/skills" aria-label="Open skills">${PEN}</a>`)}
+    ${card('Study Hours',study.toFixed(study%1?1:0)+' hrs','This week',`<button class="ibtn" data-act="metric" data-k="study" aria-label="Edit study hours">${PEN}</button>`)}
+    ${card('Monthly Savings',money(savings),'Savings tracker',`<a class="ibtn" href="#/finance" aria-label="Open finance">${PEN}</a>`)}
+  </section>
+  <section class="row r-8-4">
+    <article class="card">
+      <div class="head-row"><div><div class="h3">Your Career Journey</div><div class="muted" style="margin-top:4px">Progression toward Generative AI Engineer</div></div><a class="btn" href="#/roadmap">Full Roadmap →</a></div>
+      <div class="stages">${S.roadmap.slice(0,5).map((g,i)=>`
+        <div class="stage ${i===0?'current':''}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="snum">0${i+1}</span><span class="mono" style="font-size:11px;color:var(--cyan)">${g.pct}%</span></div>
+        <div><div class="h4" style="font-size:13px;line-height:1.35">${esc(g.name)}</div><div class="muted" style="font-size:12px;margin-top:4px">${esc(g.topics)}</div></div>
+        <div class="track"><span style="width:${g.pct}%"></span></div></div>`).join('')}
+      </div>
+    </article>
+    <article class="card">
+      <div class="head-row"><div><div class="h3">Today's Focus</div><div class="muted" style="margin-top:4px">${todays.length} priorities</div></div>${ring(pct)}</div>
+      <div class="list">${todays.length? todays.map(t=>`
+        <button class="check ${t.done?'done':''}" data-act="rb" data-coll="tasks" data-id="${t.id}" data-i="0">
+          <span class="cbox">${t.done?'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 5 5 9-9"/></svg>':''}</span><span class="ctext">${esc(t.title)}</span></button>`).join('')
+        : '<p class="muted">No tasks for today. Add one below.</p>'}</div>
+      <div class="foot"><span class="mono muted" style="font-size:11px">Focus: ${fmtMin(S.focusMin)}</span><button class="btn-primary" data-act="add" data-coll="tasks" data-today="1">+ Add Task</button></div>
+    </article>
+  </section>
+  <section class="row r-6-6">
+    <article class="card">
+      <div class="head-row"><div><div class="h3">Weekly Activity</div><div class="muted" style="margin-top:4px">Study hours from Monday to Sunday · click to edit</div></div><div class="total">${study.toFixed(1)} hrs total</div></div>
+      ${barsHTML(S.weekHours,true)}
+    </article>
+    <article class="card">
+      <div class="head-row"><div><div class="h3">Skill Development</div><div class="muted" style="margin-top:4px">Core engineering &amp; AI stack proficiency</div></div><span class="pill">${S.skills.length} Skills</span></div>
+      <div class="skills">${S.skills.slice(0,6).map(s=>`<div><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600"><span>${esc(s.name)}</span><span class="mono muted">${s.pct}%</span></div><div class="track" style="height:8px;margin-top:4px"><span style="width:${s.pct}%"></span></div></div>`).join('')}</div>
+    </article>
+  </section>
+  <section class="row r-4-4-4">
+    <article class="card">
+      <div class="head-row"><div class="h4">Upcoming Deadlines</div><a href="#/assignments" class="cyan" style="font-size:12px;font-weight:600">View all</a></div>
+      <div class="list">${dl.length? dl.map(a=>`<div class="item"><div><div class="t">${esc(a.title)}</div><div class="m">${esc(a.code)} · Due ${fmtD(a.due)}</div></div><span class="tag ${tagFor[a.pri]}">${esc(a.pri)}</span></div>`).join('') : '<p class="muted">All assignments are done 🎉</p>'}</div>
+    </article>
+    <article class="card">
+      <div class="head-row"><div class="h4">Recent Activity</div><a href="#/analytics" class="muted" aria-label="Analytics">↗</a></div>
+      <div class="list">${S.activity.slice(0,3).map(a=>`<div class="item" style="background:transparent;border:0;padding:0"><div><div class="t" style="font-weight:400">${esc(a.text)}</div><div class="m mono" style="font-size:11px">${esc(a.t)}</div></div></div>`).join('') || '<p class="muted">No activity yet.</p>'}</div>
+    </article>
+    <article class="card">
+      <div class="head-row"><div class="h4">Quick Notes</div><span id="qState" class="tag p-ok">Saved</span></div>
+      <textarea id="quick" class="form" style="margin-top:14px;width:100%;min-height:110px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:13px;color:var(--text);resize:vertical;outline:none">${esc(S.quickNote)}</textarea>
+      <div class="foot" style="border:0;padding-top:10px"><span></span><button class="btn" data-act="saveQuick">Save Note</button></div>
+    </article>
+  </section>`;
+}
+
+function renderProfile(){
+  const p=S.profile;
+  return `<div class="page-head"><div><h1>My Profile</h1><p class="muted">Your personal details, shown across the workspace.</p></div></div>
+  <div class="row r-1-1">
+    <div class="card"><div class="avatar-lg">${initials(p.name)}</div><div class="h3">${esc(p.name)}</div><div class="muted" style="margin-top:4px">${esc(p.role)} · ${esc(p.college)}</div><div class="muted" style="margin-top:12px">${esc(p.email)}</div><p style="margin-top:14px;font-size:14px;line-height:1.5">${esc(p.bio)}</p>
+      <div class="prof-stats"><div><b>${S.cgpa.toFixed(2)}</b><span>CGPA</span></div><div><b>${S.projects.length}</b><span>Projects</span></div><div><b>${S.skills.length}</b><span>Skills</span></div></div></div>
+    <div class="card"><div class="h4" style="margin-bottom:14px">Edit profile</div>
+      <div class="form">
+        <label>Full name<input id="p_name" value="${esc(p.name)}"></label>
+        <label>Role<input id="p_role" value="${esc(p.role)}"></label>
+        <label>College<input id="p_college" value="${esc(p.college)}"></label>
+        <label>Email<input id="p_email" type="email" value="${esc(p.email)}"></label>
+        <label>Bio<textarea id="p_bio" rows="4">${esc(p.bio)}</textarea></label>
+        <div class="form-foot"><button class="btn-primary" data-act="saveProfile">Save changes</button></div>
+      </div></div>
+  </div>`;
+}
+const initials = n => n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+/* Productivity + Pomodoro */
+let pom = {left:1500, run:null};
+function fmtMS(s){ return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function pomUpdate(){
+  const t=$('#pomTime'); if(t) t.textContent=fmtMS(pom.left);
+  const b=$('#pomBtn'); if(b) b.textContent=pom.run?'Pause':'Start';
+}
+function pomToggle(){
+  if(pom.run){ clearInterval(pom.run); pom.run=null; }
+  else {
+    pom.run=setInterval(()=>{
+      pom.left--;
+      if(pom.left<=0){
+        clearInterval(pom.run); pom.run=null; pom.left=1500;
+        S.focusMin+=25; notify('Focus session complete: 25 minutes logged');
+        commit('Completed a 25 minute focus session');
+        return;
+      }
+      pomUpdate();
+    },1000);
+  }
+  pomUpdate();
+}
+function pomReset(){ if(pom.run) clearInterval(pom.run); pom.run=null; pom.left=1500; pomUpdate(); }
+
+function renderProductivity(){
+  const f=S.taskFilter;
+  let items=S.tasks.filter(t=>(f==='all')||(f==='active'&&!t.done)||(f==='done'&&t.done));
+  if(!S.settings.showDone) items=items.filter(t=>!t.done);
+  const done=S.tasks.filter(t=>t.done).length;
+  const rate=S.tasks.length?Math.round(done/S.tasks.length*100):0;
+  const top=`
+    <div class="row r-2-1" style="margin-bottom:24px">
+      <div class="card" style="text-align:left">
+        <div class="eyebrow">Focus timer · 25 min</div>
+        <div class="pom-time" id="pomTime">${fmtMS(pom.left)}</div>
+        <div class="foot" style="border:0;padding-top:0"><button class="btn" data-act="pomReset">Reset</button><button class="btn-primary" id="pomBtn" data-act="pomToggle">${pom.run?'Pause':'Start'}</button></div>
+        <p class="muted" style="margin-top:12px">Total focus logged: ${fmtMin(S.focusMin)}</p>
+      </div>
+      <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+        <div class="card stat"><b>${S.tasks.length}</b><span>Total tasks</span></div>
+        <div class="card stat"><b>${done}</b><span>Completed</span></div>
+        <div class="card stat"><b>${S.tasks.filter(t=>t.today&&!t.done).length}</b><span>Left for today</span></div>
+        <div class="card stat"><b>${rate}%</b><span>Completion rate</span></div>
+      </div>
+    </div>
+    <div class="chips" style="margin-bottom:16px">${['all','active','done'].map(x=>`<button class="chip ${f===x?'on':''}" data-act="tfilter" data-f="${x}">${x}</button>`).join('')}
+      <button class="chip ${S.settings.showDone?'on':''}" data-act="set" data-k="showDone">Show completed: ${S.settings.showDone?'on':'off'}</button></div>`;
+  return pageColl('tasks','Productivity','Plan your tasks and run focus sessions.',top,items).replace('class="card tablewrap"','class="card tablewrap" style="margin-top:16px"');
+}
+
+/* Calendar */
+let calDate=new Date(), calSel=today();
+function allEvents(){
+  return [
+    ...S.assignments.map(a=>({date:a.due,label:a.title,kind:'due'})),
+    ...S.exams.map(e=>({date:e.date,label:e.title,kind:'exam'})),
+    ...S.events.map(e=>({date:e.date,label:e.title,kind:'ev',id:e.id}))
+  ];
+}
+function renderCalendar(){
+  const y=calDate.getFullYear(), m=calDate.getMonth();
+  const startDow=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+  const cells=[]; for(let i=0;i<startDow;i++) cells.push(null);
+  for(let d=1;d<=days;d++) cells.push(ymd(new Date(y,m,d)));
+  while(cells.length%7) cells.push(null);
+  const evs=allEvents(), tk=today();
+  const chips=k=>evs.filter(e=>e.date===k).slice(0,2).map(e=>`<span class="chipev ev-${e.kind}">${esc(e.label)}</span>`).join('');
+  const selEvs=evs.filter(e=>e.date===calSel);
+  const monthName=calDate.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  return `<div class="page-head"><div><h1>Calendar</h1><p class="muted">Deadlines, exams and your own events in one place.</p></div>
+    <div class="chips"><button class="btn" data-act="cal" data-m="-1">←</button><button class="btn" data-act="cal" data-m="0">Today</button><button class="btn" data-act="cal" data-m="1">→</button></div></div>
+  <div class="row r-2-1">
+    <div class="card">
+      <div class="head-row" style="margin-bottom:14px"><div class="h4">${monthName}</div><div class="legend"><span><i style="background:#ef4444"></i>Due</span><span><i style="background:#f59e0b"></i>Exam</span><span><i style="background:#8b5cf6"></i>Event</span></div></div>
+      <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-h">${d}</div>`).join('')}
+        ${cells.map(k=>k?`<button class="day ${k===tk?'today':''} ${k===calSel?'sel':''}" data-act="day" data-date="${k}"><span>${+k.slice(8)}</span>${chips(k)}</button>`:'<div class="day off"></div>').join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Selected day</div>
+      <div class="h3" style="margin:6px 0 14px">${fmtD(calSel)}</div>
+      <div class="list" style="margin-top:0">${selEvs.length? selEvs.map(e=>`<div class="item"><div><div class="t">${esc(e.label)}</div><div class="m">${e.kind==='due'?'Assignment due':e.kind==='exam'?'Exam':'Event'}</div></div>${e.kind==='ev'?`<button class="btn-sm danger" data-act="del" data-coll="events" data-id="${e.id}">Delete</button>`:''}</div>`).join('') : '<p class="muted">Nothing scheduled.</p>'}</div>
+      <div style="margin-top:16px"><button class="btn-primary" data-act="qa" data-coll="events" data-date="${calSel}">+ Add event on this day</button></div>
+    </div>
+  </div>`;
+}
+
+function renderNotifs(){
+  const p=$('#notifPanel');
+  const unread=S.notifs.filter(n=>!n.read).length;
+  $('#bellCount').textContent = unread || '';
+  p.innerHTML = `<div class="panel-head"><span>Notifications</span><button class="btn-sm" data-act="readall">Mark all read</button></div>
+    ${S.notifs.length? S.notifs.map(n=>`<button class="panel-item ${n.read?'':'unread'}" data-act="readone" data-id="${n.id}">${esc(n.text)}</button>`).join('') : '<div class="panel-item muted">No notifications</div>'}`;
+}
+
+function renderNotes(){ return pageColl('notes','Notes','Long-form notes. Click Edit to write or update a note.'); }
+
+function renderEducation(){
+  let pts=0, cr=0; S.subjects.forEach(s=>{ pts+=(GP[s.grade]??0)*(+s.credits||0); cr+=(+s.credits||0); });
+  const sgpa = cr ? (pts/cr).toFixed(2) : '0.00';
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${sgpa}</b><span>Semester GPA</span></div><div class="card stat"><b>${S.cgpa.toFixed(2)}</b><span>Cumulative CGPA</span></div><div class="card stat"><b>${S.subjects.length}</b><span>Subjects</span></div><div class="card stat"><b>${cr}</b><span>Total credits</span></div></div>`;
+  return pageColl('subjects','Education','Semester subjects, credits and grades.',top);
+}
+
+function renderAttendance(){
+  const att=sum(S.attendance.map(a=>a.att)), tot=sum(S.attendance.map(a=>a.total));
+  const overall=tot?Math.round(att/tot*100):0;
+  const low=S.attendance.filter(a=>attPct(a)<75).length;
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${overall}%</b><span>Overall attendance</span></div><div class="card stat"><b>${att}/${tot}</b><span>Classes attended</span></div><div class="card stat"><b class="${low?'warn':''}">${low}</b><span>Subjects below 75%</span></div><div class="card stat"><b>${S.attendance.length}</b><span>Subjects</span></div></div>`;
+  return pageColl('attendance','Attendance','Log each class as Present or Absent. Keep every subject above 75%.',top);
+}
+
+function renderAssignments(){
+  const open=S.assignments.filter(a=>a.status!=='done').length;
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${S.assignments.length}</b><span>Total</span></div><div class="card stat"><b>${open}</b><span>Open</span></div><div class="card stat"><b>${S.assignments.filter(a=>a.status==='done').length}</b><span>Done</span></div><div class="card stat"><b>${S.assignments.filter(a=>a.pri==='high'&&a.status!=='done').length}</b><span>High priority open</span></div></div>`;
+  return pageColl('assignments','Assignments','Track coursework from todo to done. Click the status button to advance it.',top);
+}
+
+function renderExams(){
+  const next=S.exams.filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${S.exams.length}</b><span>Scheduled exams</span></div><div class="card stat"><b>${next?esc(daysLeft(next.date)):'—'}</b><span>Next exam ${next?'· '+esc(next.title):''}</span></div></div>`;
+  return pageColl('exams','Exams','Upcoming exams and countdowns.',top);
+}
+
+function renderRoadmap(){
+  const avg=S.roadmap.length?Math.round(sum(S.roadmap.map(g=>g.pct))/S.roadmap.length):0;
+  const top=`<div class="card" style="margin-bottom:16px"><div class="eyebrow">Overall roadmap progress</div><div style="margin-top:12px;font-size:28px;font-weight:600">${avg}%</div><div class="track" style="margin-top:12px;height:10px"><span style="width:${avg}%"></span></div></div>`;
+  return pageColl('roadmap','Career Roadmap','The five stages toward Generative AI Engineer. Adjust progress with +10 and −10.',top);
+}
+
+function renderSkills(){
+  const avg=S.skills.length?Math.round(sum(S.skills.map(s=>s.pct))/S.skills.length):0;
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${S.skills.length}</b><span>Skills tracked</span></div><div class="card stat"><b>${avg}%</b><span>Average proficiency</span></div><div class="card stat"><b>${S.skills.filter(s=>s.pct>=80).length}</b><span>Strong (80%+)</span></div><div class="card stat"><b>${S.skills.filter(s=>s.pct<100).length}</b><span>Still learning</span></div></div>`;
+  return pageColl('skills','Skills','Your skill levels. Use +10 and −10 to update as you practice.',top);
+}
+
+function renderProjects(){
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${S.projects.length}</b><span>Total projects</span></div><div class="card stat"><b>${S.projects.filter(p=>p.status==='Active').length}</b><span>Active</span></div><div class="card stat"><b>${S.projects.filter(p=>p.status==='Planned').length}</b><span>Planned</span></div><div class="card stat"><b>${S.projects.filter(p=>p.status==='Done').length}</b><span>Done</span></div></div>`;
+  return pageColl('projects','Projects','Track each project. Click the status button to move it along.',top);
+}
+
+function renderLearning(){
+  const d=S.learning.filter(l=>l.done).length;
+  const top=`<div class="stats" style="margin-bottom:16px"><div class="card stat"><b>${S.learning.length}</b><span>Resources</span></div><div class="card stat"><b>${d}</b><span>Completed</span></div><div class="card stat"><b>${S.learning.length-d}</b><span>In progress</span></div><div class="card stat"><b>${S.learning.length?Math.round(d/S.learning.length*100):0}%</b><span>Completion</span></div></div>`;
+  return pageColl('learning','Learning Hub','Courses, articles, videos and books you are working through.',top);
+}
+
+function renderFinance(){
+  const inc=sum(S.tx.filter(t=>t.type==='income').map(t=>t.amt));
+  const exp=sum(S.tx.filter(t=>t.type==='expense').map(t=>t.amt));
+  const sav=sum(S.tx.filter(t=>t.type==='saving').map(t=>t.amt));
+  const pct=S.goal?Math.min(100,Math.round(sav/S.goal*100)):0;
+  const top=`<div class="stats" style="margin-bottom:16px">
+    <div class="card stat"><b class="cyan">${money(inc)}</b><span>Income</span></div>
+    <div class="card stat"><b class="warn">${money(exp)}</b><span>Expenses</span></div>
+    <div class="card stat"><b>${money(sav)}</b><span>Saved this period</span></div>
+    <div class="card stat"><b>${money(inc-exp-sav)}</b><span>Balance</span></div></div>
+    <div class="card" style="margin-bottom:16px"><div class="head-row"><div><div class="eyebrow">Savings goal</div><div class="h4" style="margin-top:6px">${money(sav)} of ${money(S.goal)}</div></div><button class="btn" data-act="goal">Edit goal</button></div>
+    <div class="track" style="margin-top:14px;height:10px"><span style="width:${pct}%"></span></div><p class="muted" style="margin-top:8px">${pct}% reached</p></div>`;
+  return pageColl('tx','Finance','Income, expenses and savings. Add a “saving” entry to grow your goal.',top);
+}
+
+function renderAnalytics(){
+  const tasksDone=S.tasks.filter(t=>t.done).length, taskRate=S.tasks.length?Math.round(tasksDone/S.tasks.length*100):0;
+  const att=sum(S.attendance.map(a=>a.att)), tot=sum(S.attendance.map(a=>a.total));
+  const attRate=tot?Math.round(att/tot*100):0;
+  const avgSkill=S.skills.length?Math.round(sum(S.skills.map(s=>s.pct))/S.skills.length):0;
+  const maxCr=Math.max(1,...S.subjects.map(s=>+s.credits||0));
+  const hbar=(lab,pct,val)=>`<div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span>${esc(lab)}</span><span class="mono muted">${val}</span></div><div class="track" style="height:8px"><span style="width:${clamp(pct,0,100)}%"></span></div></div>`;
+  const inc=sum(S.tx.filter(t=>t.type==='income').map(t=>t.amt)), exp=sum(S.tx.filter(t=>t.type==='expense').map(t=>t.amt)), sav=sum(S.tx.filter(t=>t.type==='saving').map(t=>t.amt));
+  const mx=Math.max(1,inc,exp,sav);
+  return `<div class="page-head"><div><h1>Analytics</h1><p class="muted">A summary across study, tasks, attendance and money.</p></div></div>
+  <div class="stats">
+    <div class="card stat"><b>${sum(S.weekHours).toFixed(1)}h</b><span>Study this week</span></div>
+    <div class="card stat"><b>${taskRate}%</b><span>Tasks completed</span></div>
+    <div class="card stat"><b>${attRate}%</b><span>Attendance</span></div>
+    <div class="card stat"><b>${avgSkill}%</b><span>Average skill level</span></div>
+  </div>
+  <div class="row r-6-6">
+    <div class="card"><div class="h4">Study hours by day</div><p class="muted" style="margin-top:4px">Click to edit</p>${barsHTML(S.weekHours,true)}</div>
+    <div class="card"><div class="h4">Subject credits</div><div class="skills" style="margin-top:18px">${S.subjects.map(s=>hbar(s.name,(s.credits/maxCr)*100,s.credits+' cr')).join('')||'<p class="muted">No subjects yet.</p>'}</div></div>
+  </div>
+  <div class="row r-6-6">
+    <div class="card"><div class="h4">Attendance by subject</div><div class="skills" style="margin-top:18px">${S.attendance.map(a=>hbar(a.name,attPct(a),attPct(a)+'%')).join('')||'<p class="muted">No records yet.</p>'}</div></div>
+    <div class="card"><div class="h4">Money flow</div><div class="skills" style="margin-top:18px">${hbar('Income',inc/mx*100,money(inc))}${hbar('Expenses',exp/mx*100,money(exp))}${hbar('Savings',sav/mx*100,money(sav))}</div></div>
+  </div>`;
+}
+
+function renderSettings(){
+  const p=S.profile;
+  const tog=(k,l,d)=>`<div class="setting"><div><div style="font-weight:500">${l}</div><div class="muted" style="font-size:12px;margin-top:2px">${d}</div></div><button class="toggle ${S.settings[k]?'on':''}" data-act="set" data-k="${k}" aria-label="${l}"></button></div>`;
+  return `<div class="page-head"><div><h1>Settings</h1><p class="muted">Manage your account, preferences and data.</p></div></div>
+  <div class="row r-1-1">
+    <div class="card"><div class="h4">Account</div>
+      <div class="item" style="margin-top:14px"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">${initials(p.name)}</div><div><div class="t">${esc(p.name)}</div><div class="m">${esc(p.email)}</div></div></div><a class="btn" href="#/profile">Edit profile</a></div>
+    </div>
+    <div class="card"><div class="h4">Preferences</div>
+      ${tog('notifs','Notifications','Show new notifications in the bell menu')}
+      ${tog('showDone','Show completed tasks','Display finished tasks on the Productivity page')}
+    </div>
+  </div>
+  <div class="card"><div class="h4">Data</div><p class="muted" style="margin:6px 0 16px">Everything is saved in this browser. Export a backup or reset to the demo data.</p>
+    <div class="chips"><button class="btn" data-act="export">Export data (JSON)</button><button class="btn" data-act="clearActivity">Clear activity log</button><button class="btn" data-act="clearNotifs">Clear notifications</button><button class="btn danger" data-act="reset">Reset demo data</button></div>
+  </div>`;
+}
+
+/* ============ ROUTER ============ */
+const ROUTES = {overview:renderOverview,profile:renderProfile,productivity:renderProductivity,calendar:renderCalendar,notes:renderNotes,education:renderEducation,attendance:renderAttendance,assignments:renderAssignments,exams:renderExams,roadmap:renderRoadmap,skills:renderSkills,projects:renderProjects,learning:renderLearning,finance:renderFinance,analytics:renderAnalytics,settings:renderSettings};
+const TITLES = {overview:'Overview',profile:'My Profile',productivity:'Productivity',calendar:'Calendar',notes:'Notes',education:'Education',attendance:'Attendance',assignments:'Assignments',exams:'Exams',roadmap:'Career Roadmap',skills:'Skills',projects:'Projects',learning:'Learning Hub',finance:'Finance',analytics:'Analytics',settings:'Settings'};
+
+function render(){
+  const r = (location.hash.replace('#/','') || 'overview');
+  const route = ROUTES[r] ? r : 'overview';
+  $('#view').innerHTML = ROUTES[route]();
+  document.querySelectorAll('.nav-link').forEach(a => a.classList.toggle('active', a.dataset.route===route));
+  $('#title').textContent = TITLES[route];
+  document.title = TITLES[route] + ' · LOGESH OS';
+  $('#dateText').textContent = new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  $('#sName').textContent = S.profile.name; $('#sRole').textContent = S.profile.role;
+  $('#sAvatar').textContent = initials(S.profile.name); $('#topAvatar').textContent = initials(S.profile.name);
+  renderNotifs();
+  pomUpdate();
+  tickClock();
+}
+function tickClock(){ const c=$('#clock'); if(c) c.textContent = new Date().toLocaleTimeString('en-GB'); }
+setInterval(tickClock, 1000);
+window.addEventListener('hashchange', () => { closeMenus(); render(); });
+
+/* ============ ACTIONS ============ */
+function closeMenus(){ $('#notifPanel').classList.remove('open'); $('#qaMenu').classList.remove('open'); }
+
+function openSearch(){
+  modal('Search', `<input class="search-input" id="sq" placeholder="Search pages, tasks, notes, assignments…" autocomplete="off"><div class="sres" id="sres"></div>`, m => {
+    const input=m.querySelector('#sq'), box=m.querySelector('#sres');
+    const pages=Object.keys(TITLES).map(k=>({kind:'Page',label:TITLES[k],route:k}));
+    const records=[];
+    ['tasks','notes','assignments','exams','subjects','roadmap','skills','projects','learning','tx'].forEach(k=>{
+      S[k].forEach(it=>records.push({kind:CFG[k].label,label:it.title||it.name||it.label,route:ROUTE_OF[k]}));
+    });
+    const paint = () => {
+      const q=input.value.trim().toLowerCase();
+      const list=[...pages,...records].filter(x=>!q||x.label.toLowerCase().includes(q)).slice(0,12);
+      box.innerHTML = list.length ? list.map(x=>`<button data-act="goto" data-r="${x.route}"><span>${esc(x.label)}</span><small>${esc(x.kind)}</small></button>`).join('') : '<p class="muted" style="padding:8px">No matches</p>';
+    };
+    input.addEventListener('input', paint); paint(); input.focus();
+  });
+}
+
+document.addEventListener('click', e => {
+  if(!e.target.closest('#notifPanel,#notifBtn')) $('#notifPanel').classList.remove('open');
+  if(!e.target.closest('#qaMenu,#qaBtn')) $('#qaMenu').classList.remove('open');
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const a=el.dataset.act, c=el.dataset.coll, id=el.dataset.id;
+  switch(a){
+    case 'close': closeModal(); break;
+    case 'search': openSearch(); break;
+    case 'collapse': $('#sidebar').classList.toggle('collapsed'); break;
+    case 'notif': $('#qaMenu').classList.remove('open'); $('#notifPanel').classList.toggle('open'); renderNotifs(); break;
+    case 'qamenu': $('#notifPanel').classList.remove('open'); $('#qaMenu').classList.toggle('open'); break;
+    case 'qa': closeMenus(); openAdd(c, el.dataset.date ? {date:el.dataset.date} : null); break;
+    case 'add': openAdd(c, el.dataset.today ? {today:true} : null); break;
+    case 'edit': openEdit(c,id); break;
+    case 'del': {
+      const it=find(c,id); if(!it) break;
+      openConfirm(`Delete “${it.title||it.name||it.label}”? This cannot be undone.`, () => {
+        S[c]=S[c].filter(x=>x.id!==id); commit('Deleted '+CFG[c].label.toLowerCase());
+      }); break;
+    }
+    case 'rb': {
+      const it=find(c,id), s=CFG[c].rb[+el.dataset.i]; if(!it||!s) break;
+      if(s.t==='toggle') it[s.k]=!it[s.k];
+      else if(s.t==='cycle') it[s.k]=s.list[(s.list.indexOf(it[s.k])+1)%s.list.length];
+      else if(s.t==='step') it[s.k]=clamp((+it[s.k]||0)+s.by,0,100);
+      else if(s.t==='att'){ it.total++; if(s.p) it.att++; }
+      if(c==='tasks' && it.done) notify(`Task done: ${it.title}`);
+      commit(`Updated “${it.title||it.name||it.label}”`); break;
+    }
+    case 'tfilter': S.taskFilter=el.dataset.f; save(); render(); break;
+    case 'set': S.settings[el.dataset.k]=!S.settings[el.dataset.k]; commit('Preference updated'); break;
+    case 'readall': S.notifs.forEach(n=>n.read=true); save(); renderNotifs(); break;
+    case 'readone': { const n=S.notifs.find(x=>x.id===id); if(n) n.read=true; save(); renderNotifs(); break; }
+    case 'saveQuick': S.quickNote=$('#quick').value; $('#qState').textContent='Saved'; $('#qState').className='tag p-ok'; commit('Saved a quick note'); break;
+    case 'saveProfile': {
+      S.profile={
+        name:$('#p_name').value.trim()||S.profile.name, role:$('#p_role').value.trim(), college:$('#p_college').value.trim(),
+        email:$('#p_email').value.trim(), bio:$('#p_bio').value.trim()
+      }; commit('Profile updated'); break;
+    }
+    case 'metric': {
+      if(el.dataset.k==='cgpa'){
+        openForm('Edit overall CGPA',[{k:'cgpa',l:'CGPA (out of 10)',t:'number',req:1}],{cgpa:S.cgpa},o=>{ S.cgpa=clamp(o.cgpa,0,10); commit('Updated CGPA'); });
+      } else {
+        const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+        const fields=days.map((d,i)=>({k:'d'+i,l:d+' (hours)',t:'number'}));
+        const vals={}; S.weekHours.forEach((h,i)=>vals['d'+i]=h);
+        openForm('Edit weekly study hours',fields,vals,o=>{ S.weekHours=days.map((_,i)=>clamp(o['d'+i],0,24)); commit('Updated weekly study hours'); });
+      }
+      break;
+    }
+    case 'goal': openForm('Savings goal',[{k:'goal',l:'Goal amount (₹)',t:'number',req:1}],{goal:S.goal},o=>{ S.goal=o.goal; commit('Updated savings goal'); }); break;
+    case 'cal': {
+      const d=+el.dataset.m;
+      calDate = d===0 ? new Date() : new Date(calDate.getFullYear(), calDate.getMonth()+d, 1);
+      if(d===0) calSel=today();
+      render(); break;
+    }
+    case 'day': calSel=el.dataset.date; render(); break;
+    case 'pomToggle': pomToggle(); break;
+    case 'pomReset': pomReset(); break;
+    case 'goto': closeModal(); location.hash='#/'+el.dataset.r; break;
+    case 'export': {
+      const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+      const url=URL.createObjectURL(blob), link=document.createElement('a');
+      link.href=url; link.download='logesh-os-data.json'; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000); toast('Exported logesh-os-data.json'); break;
+    }
+    case 'clearActivity': S.activity=[]; commit(); toast('Activity log cleared'); break;
+    case 'clearNotifs': S.notifs=[]; save(); renderNotifs(); toast('Notifications cleared'); break;
+    case 'reset': openConfirm('Reset everything to the demo data? Your changes will be lost.', () => { S=seed(); save(); pomReset(); render(); toast('Demo data restored'); }); break;
+  }
+});
+
+document.addEventListener('input', e => {
+  if(e.target.id==='quick'){ const q=$('#qState'); if(q){ q.textContent='Unsaved'; q.className='tag p-med'; } }
+});
+$('#modal').addEventListener('click', e => { if(e.target.id==='modal') closeModal(); });
+document.addEventListener('keydown', e => {
+  if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); openSearch(); }
+  if(e.key==='Escape'){ closeModal(); closeMenus(); }
+});
+
+render();
+</script>
+</body>
+</html>
